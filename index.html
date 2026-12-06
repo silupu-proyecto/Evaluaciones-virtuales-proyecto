@@ -548,7 +548,8 @@
         Tu código es: <b id="finCodigo" style="font-size: 22px"></b>
       </p>
       <div class="reglas" style="padding-left: 16px">
-        <b>Ahora, de 11:00 a 12:00, sube a Classroom:</b><br />
+        <b>Ahora sube a Classroom (en el horario que indique tu profesor):</b
+        ><br />
         • Las fotos de los <b>procedimientos</b> de tus ejercicios.<br />
         • Las fotos de las <b>2 tablas</b> completas.<br />
         • Escribe arriba de tu hoja tu <b>código</b> y numera cada ejercicio con
@@ -704,9 +705,7 @@
         [
           "Tienes <b>" +
             CFG.DURACION_MIN / 60 +
-            " horas</b>. El examen se cierra para todos a las <b>" +
-            CFG.CIERRE +
-            "</b>.",
+            " horas</b>. El tiempo empieza a correr cuando presionas <b>Comenzar examen</b>.",
           "Cada vez que salgas de esta pestaña, minimices o hagas clic en otra ventana (incluido el Meet), se te restan <b>" +
             CFG.PENALIZACION_MIN +
             " minutos</b>. A la salida número " +
@@ -715,7 +714,7 @@
           "Recargar o cerrar la página también cuenta como salida.",
           "Las capturas de pantalla cuentan como salida.",
           "Cada pregunta lleva tu nombre como marca de agua. Si una foto del examen circula, se sabe de quién es.",
-          "Resuelve en tu hoja y marca aquí la respuesta. De <b>11:00 a 12:00</b> subes tus procedimientos a Classroom.",
+          "Resuelve en tu hoja y marca aquí la respuesta. Al terminar, subes tus procedimientos a Classroom.",
           "El celular va guardado o mostrando tu cámara en el Meet.",
         ].forEach((t) => {
           const li = document.createElement("li");
