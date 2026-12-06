@@ -460,17 +460,15 @@
       </div>
       <ul class="reglas" id="reglas"></ul>
       <div class="campo">
-        <label>Apellidos</label
-        ><input id="fApe" autocomplete="off" maxlength="60" />
-      </div>
-      <div class="campo">
-        <label>Nombres</label
-        ><input id="fNom" autocomplete="off" maxlength="60" />
-      </div>
-      <div class="campo">
         <label>Sección</label
-        ><select id="fSec">
+        ><select id="fSec" onchange="llenarAlumnos()">
           <option value="">— Elige tu sección —</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Tu nombre</label
+        ><select id="fAlu" disabled>
+          <option value="">— Primero elige tu sección —</option>
         </select>
       </div>
       <label class="acepto"
@@ -729,12 +727,17 @@
           return;
         }
         const a = lsGet("exm_alumno");
-        if (a) {
-          $("fApe").value = a.apellido;
-          $("fNom").value = a.nombre;
+        if (a && a.alumno) {
           $("fSec").value = a.seccion;
-          ["fApe", "fNom", "fSec"].forEach((i) => ($(i).disabled = true));
+          llenarAlumnos();
+          $("fAlu").value = a.alumno;
+          ["fSec", "fAlu"].forEach((i) => ($(i).disabled = true));
           $("bComenzar").textContent = "Continuar mi examen";
+        }
+        if (!CFG.SECCIONES.length) {
+          $("msgInicio").textContent =
+            "El profesor aún no cargó la lista de alumnos.";
+          $("bComenzar").disabled = true;
         }
       }
 
@@ -766,33 +769,43 @@
         } catch (e) {}
       }
 
+      function llenarAlumnos() {
+        const sel = $("fAlu"),
+          sec = $("fSec").value;
+        sel.innerHTML = "";
+        const o0 = document.createElement("option");
+        o0.value = "";
+        o0.textContent = sec
+          ? "— Busca y elige tu nombre —"
+          : "— Primero elige tu sección —";
+        sel.appendChild(o0);
+        (CFG.ALUMNOS[sec] || []).forEach((n) => {
+          const o = document.createElement("option");
+          o.value = n;
+          o.textContent = n;
+          sel.appendChild(o);
+        });
+        sel.disabled = !sec;
+      }
+
       function comenzar() {
-        const d = {
-          apellido: $("fApe").value.trim(),
-          nombre: $("fNom").value.trim(),
-          seccion: $("fSec").value,
-        };
+        const d = { seccion: $("fSec").value, alumno: $("fAlu").value };
         $("msgInicio").textContent = "";
-        if (norm(d.apellido).length < 2 || norm(d.nombre).length < 2)
-          return ($("msgInicio").textContent =
-            "Escribe tus apellidos y nombres completos.");
         if (!d.seccion)
           return ($("msgInicio").textContent = "Elige tu sección.");
+        if (!d.alumno)
+          return ($("msgInicio").textContent = "Elige tu nombre de la lista.");
         if (!$("fAcepto").checked)
           return ($("msgInicio").textContent =
             "Marca la casilla de que leíste las reglas.");
         const prev = lsGet("exm_alumno");
         if (
           prev &&
-          norm(prev.apellido + prev.nombre + prev.seccion) !==
-            norm(d.apellido + d.nombre + d.seccion)
+          prev.alumno &&
+          (prev.alumno !== d.alumno || prev.seccion !== d.seccion)
         )
           return ($("msgInicio").textContent =
-            "En este navegador ya se inició el examen de " +
-            prev.apellido +
-            ", " +
-            prev.nombre +
-            ".");
+            "En este navegador ya se inició el examen de " + prev.alumno + ".");
         pedirFs();
         $("bComenzar").disabled = true;
         $("bComenzar").textContent = "Ingresando…";
