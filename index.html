@@ -367,7 +367,7 @@
         position: fixed;
         inset: 0;
         z-index: 100;
-        background: rgba(15, 25, 45, 0.96);
+        background: #0b1220;
         color: #fff;
         display: flex;
         align-items: center;
@@ -391,6 +391,9 @@
         font-weight: 800;
         color: #ff8a80;
         margin: 6px 0;
+      }
+      body.tapado #pExamen {
+        visibility: hidden;
       }
       .modal {
         position: fixed;
@@ -734,7 +737,11 @@
           ["fSec", "fAlu"].forEach((i) => ($(i).disabled = true));
           $("bComenzar").textContent = "Continuar mi examen";
         }
-        if (!CFG.SECCIONES.length) {
+        if (!CFG.ALUMNOS) {
+          $("msgInicio").textContent =
+            "La página está conectada a una versión antigua del Apps Script. Profesor: implementa una Nueva versión.";
+          $("bComenzar").disabled = true;
+        } else if (!CFG.SECCIONES.length) {
           $("msgInicio").textContent =
             "El profesor aún no cargó la lista de alumnos.";
           $("bComenzar").disabled = true;
@@ -779,7 +786,7 @@
           ? "— Busca y elige tu nombre —"
           : "— Primero elige tu sección —";
         sel.appendChild(o0);
-        (CFG.ALUMNOS[sec] || []).forEach((n) => {
+        ((CFG.ALUMNOS || {})[sec] || []).forEach((n) => {
           const o = document.createElement("option");
           o.value = n;
           o.textContent = n;
@@ -994,7 +1001,7 @@
           " segundos se te restan <b>" +
           CFG.PENALIZACION_MIN +
           " minutos</b>.</p>";
-        $("velo").classList.remove("oculto");
+        verVelo(true);
       }
       function volver() {
         if (!fuera || st !== "examen") return;
@@ -1002,7 +1009,7 @@
           tipo = fuera.tipo;
         fuera = null;
         if (seg >= CFG.TOLERANCIA_SEG) penalizar(tipo, seg);
-        else $("velo").classList.add("oculto");
+        else verVelo(false);
       }
       function penalizar(tipo, seg) {
         EX.salidas++;
@@ -1028,7 +1035,7 @@
           (r > 0
             ? '<button class="btn" onclick="cerrarVelo(event)">Continuar con el examen</button>'
             : "");
-        $("velo").classList.remove("oculto");
+        verVelo(true);
         llamar("registrarSalida", [EX.id, n, Math.round(seg), tipo], 8)
           .then((x) => {
             if (x && x.finMs) {
@@ -1042,9 +1049,13 @@
         if (r <= 0)
           setTimeout(() => enviar("Tiempo agotado por salidas"), 1500);
       }
+      function verVelo(si) {
+        $("velo").classList.toggle("oculto", !si);
+        document.body.classList.toggle("tapado", !!si);
+      }
       function cerrarVelo(ev) {
         if (ev) ev.stopPropagation();
-        $("velo").classList.add("oculto");
+        verVelo(false);
       }
 
       document.addEventListener("visibilitychange", () => {
@@ -1140,7 +1151,7 @@
         st = "enviando";
         clearInterval(tReloj);
         clearInterval(tGuardar);
-        $("velo").classList.add("oculto");
+        verVelo(false);
         cerrarModal();
         mostrar("pEnvio");
         let intento = 0;
